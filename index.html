@@ -1,0 +1,221 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>معهد الفرقان - المنصة التعليمية</title>
+    <style>
+        :root {
+            --primary: #1a4d2e; /* أخضر إسلامي عميق */
+            --secondary: #d4af37; /* ذهبي */
+            --accent: #2ecc71;
+            --bg: #f9f9f9;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg);
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        /* شاشة تسجيل الدخول */
+        #login-container {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            text-align: center;
+            width: 90%;
+            max-width: 400px;
+            border-top: 5px solid var(--primary);
+        }
+        .logo-placeholder {
+            font-size: 50px;
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+        input[type="password"] {
+            width: 100%;
+            padding: 12px;
+            margin: 20px 0;
+            border: 2px solid #eee;
+            border-radius: 10px;
+            box-sizing: border-box;
+            font-size: 18px;
+            text-align: center;
+        }
+        .btn-login {
+            background: var(--primary);
+            color: white;
+            padding: 12px 40px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 18px;
+            transition: 0.3s;
+        }
+        .btn-login:hover { background: #11331e; }
+
+        /* المنصة الرئيسية */
+        #main-platform { display: none; width: 100%; max-width: 900px; padding: 20px; animation: fadeIn 0.5s; }
+        
+        .hero-section {
+            background: linear-gradient(135deg, var(--primary), #2c3e50);
+            color: white;
+            padding: 60px 20px;
+            border-radius: 25px;
+            text-align: center;
+            margin-bottom: 40px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+            position: relative;
+            overflow: hidden;
+        }
+        .hero-section::after {
+            content: "معهد الفرقان";
+            position: absolute;
+            top: -20px;
+            right: -20px;
+            font-size: 150px;
+            opacity: 0.05;
+            white-space: nowrap;
+        }
+
+        .student-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 20px;
+        }
+        .student-card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 1px solid #eee;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.02);
+        }
+        .student-card:hover {
+            transform: translateY(-10px);
+            border-color: var(--secondary);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.08);
+        }
+        .student-card h3 { color: var(--primary); margin: 0; }
+
+        /* نافذة التفاصيل */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.7);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        .modal-content {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            width: 85%;
+            max-width: 500px;
+            position: relative;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+        }
+        .close-modal {
+            position: absolute;
+            top: 15px; left: 15px;
+            font-size: 25px;
+            cursor: pointer;
+            color: #999;
+        }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    </style>
+</head>
+<body>
+
+    <!-- صفحة الدخول -->
+    <div id="login-container">
+        <div class="logo-placeholder">📖</div>
+        <h1 style="color: var(--primary); margin:0;">معهد الفرقان</h1>
+        <p style="color: #666;">بوابة البيانات الخاصة</p>
+        <input type="password" id="passCode" placeholder="أدخل كلمة المرور">
+        <br>
+        <button class="btn-login" onclick="checkAuth()">دخول المنصة</button>
+    </div>
+
+    <!-- المنصة الرئيسية -->
+    <div id="main-platform">
+        <div class="hero-section">
+            <h1 style="font-size: 40px; margin-bottom: 10px;">معهد الفرقان</h1>
+            <p style="font-size: 18px; opacity: 0.9;">قاعدة بيانات الطلاب - الإصدار المعتمد</p>
+        </div>
+
+        <div class="student-grid" id="listArea">
+            <!-- سيتم تعبئتها برمجياً -->
+        </div>
+    </div>
+
+    <!-- نافذة منبثقة -->
+    <div id="infoModal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closePopup()">&times;</span>
+            <div id="detailsContent"></div>
+        </div>
+    </div>
+
+    <script>
+        const PIN = "2026"; // كلمة السر (يمكنك تغييرها)
+
+        const studentsData = [
+            { name: "أحمد بن عبد الله", level: "المستوى الثالث", progress: "حفظ 15 جزءاً", status: "ممتاز" },
+            { name: "عمر الفاروق", level: "المستوى الثاني", progress: "حفظ 5 أجزاء", status: "جيد جداً" },
+            { name: "زيد بن ثابت", level: "المستوى الرابع", progress: "الختمة الثانية", status: "متميز" },
+            { name: "يوسف الصديق", level: "المستوى الأول", progress: "جزء عّم", status: "مجتهد" }
+        ];
+
+        function checkAuth() {
+            const val = document.getElementById('passCode').value;
+            if(val === PIN) {
+                document.getElementById('login-container').style.display = 'none';
+                document.getElementById('main-platform').style.display = 'block';
+                renderStudents();
+            } else {
+                alert("كلمة المرور غير صحيحة");
+            }
+        }
+
+        function renderStudents() {
+            const area = document.getElementById('listArea');
+            studentsData.forEach(st => {
+                const card = document.createElement('div');
+                card.className = 'student-card';
+                card.innerHTML = `<h3>${st.name}</h3><p style="color:#888; font-size:14px;">اضغط للتفاصيل</p>`;
+                card.onclick = () => showDetails(st);
+                area.appendChild(card);
+            });
+        }
+
+        function showDetails(st) {
+            const content = document.getElementById('detailsContent');
+            content.innerHTML = `
+                <h2 style="color:var(--primary); border-bottom: 2px solid var(--secondary); padding-bottom:10px;">${st.name}</h2>
+                <div style="margin-top:20px; font-size:18px; line-height:2;">
+                    <p><strong>المستوى الدراسي:</strong> ${st.level}</p>
+                    <p><strong>مقدار الإنجاز:</strong> ${st.progress}</p>
+                    <p><strong>التقييم العام:</strong> <span style="color:var(--accent)">${st.status}</span></p>
+                </div>
+            `;
+            document.getElementById('infoModal').style.display = 'flex';
+        }
+
+        function closePopup() {
+            document.getElementById('infoModal').style.display = 'none';
+        }
+    </script>
+</body>
+</html>
